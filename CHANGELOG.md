@@ -7,14 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-28
+
 ### Changed
 - **Breaking:** requires stable Mojo 1.3.0 (previously 1.0.0).
 - If converting a handler's result to a Python object fails, the conversion
   error is raised in Python. Mojo 1.3 lets each type choose the error it raises.
-- Installation instructions now recommend adding pontoneer as a git submodule
-  and building with `-I <submodule-path>`, instead of installing from the
-  prefix.dev conda channel (channel uploads are paused until the API token is
-  rotated; prebuilt artifacts remain attached to GitHub releases).
+- Installation instructions now point to Mojo Shelf instead of the prefix.dev
+  conda channel. Prebuilt artifacts remain attached to GitHub releases.
 
 ## [1.0.0] - 2026-08-11
 
