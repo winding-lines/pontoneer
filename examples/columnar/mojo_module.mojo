@@ -36,8 +36,8 @@ comptime Coord1DColumn = List[Float64]
 
 def _extent(pos: Coord1DColumn) -> Tuple[Float64, Float64]:
     """Return the (min, max) of a column."""
-    var v_min = Float64.MAX
-    var v_max = Float64.MIN
+    var v_min = Float64.max
+    var v_max = Float64.min
     for v in pos:
         v_min = min(v_min, v)
         v_max = max(v_max, v)

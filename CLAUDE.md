@@ -7,7 +7,7 @@ without waiting for the PR to land in the stdlib.
 
 ## Target environment
 
-- Mojo 1.0 stable via pixi (`https://conda.modular.com/max/`)
+- Mojo 1.3 stable via pixi (`https://conda.modular.com/max/`)
 - `pixi run build` — packages the library to `pontoneer.mojoc`
 - `pixi run --environment test test-example` — builds and runs the columnar DataFrame example
 - `pixi run --environment test test-all` — runs all tests

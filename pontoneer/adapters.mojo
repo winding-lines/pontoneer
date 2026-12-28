@@ -794,12 +794,27 @@ def _lift_mut_obj_obj_to_obj[
 comptime _CPython = ConvertibleToPython & ImplicitlyCopyable
 
 
+def _to_python_object[R: _CPython](var value: R) raises -> PythonObject:
+    """Convert a handler's result, raising any conversion failure as `Error`.
+
+    `to_python_object()` raises the type's own `ConversionToPythonErrorType`,
+    which the slot wrappers can't turn into a Python exception.
+    """
+    try:
+        return value^.to_python_object()
+    except e:
+        comptime if conforms_to(R.ConversionToPythonErrorType, Writable):
+            raise Error(e)
+        else:
+            raise Error("could not convert the result to a Python object")
+
+
 def _conv_ptr_r_unary[
     T: Deinitable,
     R: _CPython,
     method: def(Pointer[T, MutAnyOrigin]) thin raises -> R,
 ](ptr: Pointer[T, MutAnyOrigin]) raises -> PythonObject:
-    return method(ptr).to_python_object()
+    return _to_python_object(method(ptr))
 
 
 def _conv_ptr_nr_unary[
@@ -807,7 +822,7 @@ def _conv_ptr_nr_unary[
     R: _CPython,
     method: def(Pointer[T, MutAnyOrigin]) thin -> R,
 ](ptr: Pointer[T, MutAnyOrigin]) raises -> PythonObject:
-    return method(ptr).to_python_object()
+    return _to_python_object(method(ptr))
 
 
 def _conv_val_r_unary[
@@ -815,7 +830,7 @@ def _conv_val_r_unary[
     R: _CPython,
     method: def(T) thin raises -> R,
 ](ptr: Pointer[T, MutAnyOrigin]) raises -> PythonObject:
-    return method(ptr[]).to_python_object()
+    return _to_python_object(method(ptr[]))
 
 
 def _conv_ptr_r_binary[
@@ -823,7 +838,7 @@ def _conv_ptr_r_binary[
     R: _CPython,
     method: def(Pointer[T, MutAnyOrigin], PythonObject) thin raises -> R,
 ](ptr: Pointer[T, MutAnyOrigin], other: PythonObject) raises -> PythonObject:
-    return method(ptr, other).to_python_object()
+    return _to_python_object(method(ptr, other))
 
 
 def _conv_ptr_nr_binary[
@@ -831,7 +846,7 @@ def _conv_ptr_nr_binary[
     R: _CPython,
     method: def(Pointer[T, MutAnyOrigin], PythonObject) thin -> R,
 ](ptr: Pointer[T, MutAnyOrigin], other: PythonObject) raises -> PythonObject:
-    return method(ptr, other).to_python_object()
+    return _to_python_object(method(ptr, other))
 
 
 def _conv_val_r_binary[
@@ -839,7 +854,7 @@ def _conv_val_r_binary[
     R: _CPython,
     method: def(T, PythonObject) thin raises -> R,
 ](ptr: Pointer[T, MutAnyOrigin], other: PythonObject) raises -> PythonObject:
-    return method(ptr[], other).to_python_object()
+    return _to_python_object(method(ptr[], other))
 
 
 def _conv_ptr_r_int_arg[
@@ -847,7 +862,7 @@ def _conv_ptr_r_int_arg[
     R: _CPython,
     method: def(Pointer[T, MutAnyOrigin], Int) thin raises -> R,
 ](ptr: Pointer[T, MutAnyOrigin], index: Int) raises -> PythonObject:
-    return method(ptr, index).to_python_object()
+    return _to_python_object(method(ptr, index))
 
 
 def _conv_ptr_nr_int_arg[
@@ -855,7 +870,7 @@ def _conv_ptr_nr_int_arg[
     R: _CPython,
     method: def(Pointer[T, MutAnyOrigin], Int) thin -> R,
 ](ptr: Pointer[T, MutAnyOrigin], index: Int) raises -> PythonObject:
-    return method(ptr, index).to_python_object()
+    return _to_python_object(method(ptr, index))
 
 
 def _conv_val_r_int_arg[
@@ -863,7 +878,7 @@ def _conv_val_r_int_arg[
     R: _CPython,
     method: def(T, Int) thin raises -> R,
 ](ptr: Pointer[T, MutAnyOrigin], index: Int) raises -> PythonObject:
-    return method(ptr[], index).to_python_object()
+    return _to_python_object(method(ptr[], index))
 
 
 def _conv_ptr_r_ternary[
@@ -875,7 +890,7 @@ def _conv_ptr_r_ternary[
 ](
     ptr: Pointer[T, MutAnyOrigin], a: PythonObject, b: PythonObject
 ) raises -> PythonObject:
-    return method(ptr, a, b).to_python_object()
+    return _to_python_object(method(ptr, a, b))
 
 
 def _conv_ptr_nr_ternary[
@@ -885,7 +900,7 @@ def _conv_ptr_nr_ternary[
 ](
     ptr: Pointer[T, MutAnyOrigin], a: PythonObject, b: PythonObject
 ) raises -> PythonObject:
-    return method(ptr, a, b).to_python_object()
+    return _to_python_object(method(ptr, a, b))
 
 
 def _conv_val_r_ternary[
@@ -895,4 +910,4 @@ def _conv_val_r_ternary[
 ](
     ptr: Pointer[T, MutAnyOrigin], a: PythonObject, b: PythonObject
 ) raises -> PythonObject:
-    return method(ptr[], a, b).to_python_object()
+    return _to_python_object(method(ptr[], a, b))

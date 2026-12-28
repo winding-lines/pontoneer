@@ -18,7 +18,7 @@ because the CPython runtime requires the method to be wired into the type's
 ## Requirements
 
 - [pixi](https://pixi.sh) package manager
-- Mojo 1.0 stable (`pixi` will install it automatically)
+- Mojo 1.3 stable (`pixi` will install it automatically)
 
 ## Installation
 
@@ -43,13 +43,13 @@ pixi add --git https://github.com/winding-lines/pontoneer.git \
     --rev <revision> pontoneer
 ```
 
-Your project needs Mojo 1.0 from the stable Modular channel — in `pixi.toml`:
+Your project needs Mojo 1.3 from the stable Modular channel — in `pixi.toml`:
 
 ```toml
 channels = ["https://conda.modular.com/max/", "conda-forge"]
 
 [dependencies]
-mojo = "==1.0.0"
+mojo = "==1.3.0"
 ```
 
 Then include the pontoneer path when building your extension module:

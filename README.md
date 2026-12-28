@@ -27,7 +27,7 @@ mojo build --emit shared-lib -I external/pontoneer my_module.mojo -o my_module.s
 ```
 
 Full installation notes — including the plain-`pixi` git dependency form and the
-Mojo 1.0 channel setup — are in the
+Mojo 1.3 channel setup — are in the
 [documentation](https://pontoneer.dev/#installation).
 
 ## Development

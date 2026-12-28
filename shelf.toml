@@ -1,5 +1,5 @@
 name = "pontoneer"
-version = "1.0.0"
+version = "1.1.0"
 description = "Mojo library providing additional type protocol extensions for Python interop"
 tags = ["python", "interop", "protocols"]
 # other tins this one depends on; omit if none
