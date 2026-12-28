@@ -52,9 +52,9 @@ When making public API changes, update both:
 - `docs/api.md` — reference documentation for all builder methods and overloads
 - `docs/index.md` — Quick Start example and Handler Signatures table
 
-When bumping the version, update `shelf.toml` — it is the version published to
-[Mojo Shelf](https://mojoshelf.org/tins/pontoneer), which `README.md` and
-`docs/index.md` both point at instead of pinning a version inline.
+When bumping the version, change it in `pixi.toml`, `recipe.yaml` and
+`shelf.toml`, and in the git tag shown in `docs/index.md`. Pushing a `v*` tag
+publishes the package to Mojo Forge.
 
 ## Design decisions
 

@@ -10,25 +10,22 @@ extensions for Python extension modules.
 
 ## Installation
 
-pontoneer is published on [Mojo Shelf](https://mojoshelf.org/tins/pontoneer) —
-see that page for the current version and the up-to-date install commands.
-Maintainers release new versions with `shelf publish` (see
-[getting started](https://mojoshelf.org/getting-started)).
+pontoneer is on [Mojo Forge](https://forge.mojolang.org) for macOS (Apple
+silicon) and Linux (x86-64 and arm64). It needs Mojo 1.3 and Python 3.14:
 
 ```bash
-pixi shelf add pontoneer     # pixi shelf mode
-shelf add pontoneer          # git submodule mode
+pixi init app -c conda-forge -c https://conda.modular.com/max -c https://forge.mojolang.org && cd app
+pixi add "mojo-compiler==1.3.0" "https://forge.mojolang.org::pontoneer"
 ```
 
-Then include the tin path when building your extension module:
+Then build your extension module; Mojo finds pontoneer on its own:
 
 ```bash
-mojo build --emit shared-lib -I external/pontoneer my_module.mojo -o my_module.so
+pixi run mojo build --emit shared-lib my_module.mojo -o my_module.so
 ```
 
-Full installation notes — including the plain-`pixi` git dependency form and the
-Mojo 1.3 channel setup — are in the
-[documentation](https://pontoneer.dev/#installation).
+The [documentation](https://pontoneer.dev/#installation) has the other ways to
+install it.
 
 ## Development
 
@@ -49,6 +46,9 @@ Mojo 1.3 channel setup — are in the
 ```bash
 ./tools/tag-release.sh
 ```
+
+Pushing the tag publishes the package to Mojo Forge. The macOS CI jobs wait for
+a maintainer's Mac to be started.
 
 ## License
 

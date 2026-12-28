@@ -22,45 +22,35 @@ because the CPython runtime requires the method to be wired into the type's
 
 ## Installation
 
-pontoneer is published on [Mojo Shelf](https://mojoshelf.org/tins/pontoneer) —
-that page always lists the current version and the matching install commands.
+pontoneer is on [Mojo Forge](https://forge.mojolang.org) for macOS (Apple
+silicon) and Linux (x86-64 and arm64). It needs Mojo 1.3 and Python 3.14.
 
-### From Mojo Shelf
+### From Mojo Forge
 
 ```bash
-pixi shelf add pontoneer     # pixi shelf mode (requires the shelf extension)
-shelf add pontoneer          # git submodule mode
+pixi init app -c conda-forge -c https://conda.modular.com/max -c https://forge.mojolang.org && cd app
+pixi add "mojo-compiler==1.3.0" "https://forge.mojolang.org::pontoneer"
 ```
 
-### With plain pixi
+Then build your extension module; Mojo finds pontoneer on its own:
 
-No shelf extension needed — add the repository as a git source dependency
-(see the [tin page](https://mojoshelf.org/tins/pontoneer) for the revision to
-pin):
+```bash
+pixi run mojo build --emit shared-lib my_module.mojo -o my_module.so
+```
+
+### As a git dependency
 
 ```bash
 pixi add --git https://github.com/winding-lines/pontoneer.git \
-    --rev <revision> pontoneer
+    --tag v1.1.0+mojo1.3.0 pontoneer
 ```
 
-Your project needs Mojo 1.3 from the stable Modular channel — in `pixi.toml`:
+The workspace needs `preview = ["pixi-build"]` for this.
 
-```toml
-channels = ["https://conda.modular.com/max/", "conda-forge"]
+### From Mojo Shelf
 
-[dependencies]
-mojo = "==1.3.0"
-```
-
-Then include the pontoneer path when building your extension module:
-
-```bash
-mojo build --emit shared-lib -I external/pontoneer my_module.mojo -o my_module.so
-```
-
-Prebuilt artifacts (`pontoneer.mojoc` and conda packages for osx-arm64 /
-linux-64) are also attached to each
-[GitHub release](https://github.com/winding-lines/pontoneer/releases).
+[Mojo Shelf](https://mojoshelf.org/tins/pontoneer) has 1.0.0, which needs Mojo
+1.0.0. Newer versions are only on Mojo Forge.
 
 ### From source
 
