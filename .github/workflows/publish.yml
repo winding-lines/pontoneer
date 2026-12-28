@@ -1,0 +1,45 @@
+name: Publish
+
+# Builds the conda package and uploads it to Mojo Forge
+# (https://forge.mojolang.org). prefix.dev trusts this repository and this
+# file name, so there is no API key; renaming the file breaks publishing.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    # The package is Mojo source, the same for every platform.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: prefix-dev/setup-pixi@v0.10.2
+        with:
+          pixi-version: v0.78.0
+          environments: test
+
+      # tools/tag-release.sh adds the Mojo version: v1.1.0+mojo1.3.0
+      - name: Tag matches the package version
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          python3 - <<'PY'
+          import os, re, sys
+          package = open("pixi.toml").read().split("\n[package]\n")[1]
+          version = re.search(r'^version = "(.+)"', package, re.M).group(1)
+          recipe = re.search(r'^  version: "(.+)"', open("recipe.yaml").read(), re.M).group(1)
+          tag = os.environ["TAG"]
+          if tag.split("+")[0] != f"v{version}" or recipe != version:
+              sys.exit(f"tag {tag}, pixi.toml {version} and recipe.yaml {recipe} differ")
+          PY
+
+      - name: Tests
+        run: pixi run --locked --environment test test-all
+
+      - name: Build and publish
+        run: pixi publish --target-channel https://prefix.dev/mojo-forge --generate-attestation

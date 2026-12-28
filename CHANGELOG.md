@@ -13,6 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Breaking:** requires stable Mojo 1.3.0 (previously 1.0.0).
 - If converting a handler's result to a Python object fails, the conversion
   error is raised in Python. Mojo 1.3 lets each type choose the error it raises.
+- The conda package contains the Mojo source instead of a `.mojoc`, so one
+  package works on every platform. It needs Mojo 1.3.
 - Installation instructions now point to Mojo Shelf instead of the prefix.dev
   conda channel. Prebuilt artifacts remain attached to GitHub releases.
 
