@@ -2,6 +2,7 @@ name: Pontoneer Test
 
 on:
   push:
+    branches: [main]
   pull_request:
   workflow_call:
 
@@ -12,7 +13,11 @@ jobs:
         include:
           - { target: linux-64, os: ubuntu-latest }
           - { target: linux-aarch64, os: ubuntu-24.04-arm }
-          - { target: osx-arm64, os: macos-latest }
+          # `forge-publish` is a maintainer's Mac, started by hand for one job at
+          # a time, because GitHub's macOS runners often don't start. The job
+          # stays queued until then. Pull requests from forks don't use it.
+          - target: osx-arm64
+            os: ${{ github.event.pull_request.head.repo.fork && 'macos-latest' || 'forge-publish' }}
       fail-fast: false
 
     runs-on: ${{ matrix.os }}
