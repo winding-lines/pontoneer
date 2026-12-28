@@ -13,6 +13,7 @@ from std.memory import Pointer
 from std.utils import Variant
 from std.python import PythonObject
 from std.python.bindings import PythonModuleBuilder
+from std.python.conversions import ConvertibleToPython
 
 from pontoneer import MappingProtocolBuilder
 
@@ -108,6 +109,28 @@ struct SimpleListV(Defaultable, Movable, Writable):
         writer.write("SimpleListV(len=", len(self.data), ")")
 
 
+# A handler result whose conversion to Python fails.
+struct Unconvertible(ConvertibleToPython, ImplicitlyCopyable):
+    comptime ConversionToPythonErrorType = Error
+
+    def __init__(out self):
+        pass
+
+    def to_python_object(var self) raises -> PythonObject:
+        raise Error("conversion failed")
+
+
+struct BadItems(Defaultable, Movable, Writable):
+    def __init__(out self):
+        pass
+
+    def py__getitem__(self, index: PythonObject) raises -> Unconvertible:
+        return Unconvertible()
+
+    def write_to(self, mut writer: Some[Writer]):
+        writer.write("BadItems()")
+
+
 @export
 def PyInit_mojo_module() abi("C") -> PythonObject:
     try:
@@ -134,6 +157,11 @@ def PyInit_mojo_module() abi("C") -> PythonObject:
             .def_getitem[SimpleListV.py__getitem__]()
             .def_setitem[SimpleListV.py__setitem__]()
         )
+        ref tbb = b.add_type[BadItems]("BadItems").def_init_defaultable[
+            BadItems
+        ]()
+        var mpbb = MappingProtocolBuilder[BadItems](tbb)
+        _ = mpbb.def_getitem[BadItems.py__getitem__]()
         return b.finalize()
     except e:
         abort(String("failed to create Python module: ", e))

@@ -39,12 +39,24 @@ def _run_mapping_assertions(cls) -> None:
     assert len(empty) == 0
 
 
+def _run_failed_conversion_assertions() -> None:
+    # An error raised while converting the handler's result reaches Python.
+    try:
+        _ = mojo_module.BadItems()[0]
+    except Exception as ex:
+        assert str(ex) == "conversion failed"
+    else:
+        raise AssertionError("Expected the conversion error to be raised")
+
+
 def test_mapping_protocol() -> None:
     print("Testing mapping protocol...")
     _run_mapping_assertions(mojo_module.SimpleList)
     print("  ptr-receiver: ok")
     _run_mapping_assertions(mojo_module.SimpleListV)
     print("  value-receiver: ok")
+    _run_failed_conversion_assertions()
+    print("  failed conversion: ok")
     print("Mapping protocol tests passed!")
 
 

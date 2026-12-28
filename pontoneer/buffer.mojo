@@ -9,7 +9,7 @@
 # ===----------------------------------------------------------------------=== #
 
 from std.ffi import c_int
-from std.memory import OpaquePointer, OptionalPointer
+from std.memory import OpaquePointer
 from std.memory.alloc import unsafe_alloc
 from std.python import Python, PythonObject
 from std.python._cpython import (
@@ -108,11 +108,11 @@ struct _PyBuffer:
     var itemsize: Int
     var readonly: Int32
     var ndim: Int32
-    var format: OptionalPointer[UInt8, MutUntrackedOrigin]
-    var shape: OptionalPointer[Int, MutUntrackedOrigin]
-    var strides: OptionalPointer[Int, MutUntrackedOrigin]
-    var suboffsets: OptionalPointer[Int, MutUntrackedOrigin]
-    var internal: OptionalPointer[NoneType, MutUntrackedOrigin]
+    var format: Optional[Pointer[UInt8, MutUntrackedOrigin]]
+    var shape: Optional[Pointer[Int, MutUntrackedOrigin]]
+    var strides: Optional[Pointer[Int, MutUntrackedOrigin]]
+    var suboffsets: Optional[Pointer[Int, MutUntrackedOrigin]]
+    var internal: Optional[Pointer[NoneType, MutUntrackedOrigin]]
 
 
 # ===----------------------------------------------------------------------=== #
@@ -155,9 +155,7 @@ def _bf_getbuffer_wrapper[
             var error_type = cpython.get_error_global("PyExc_BufferError")
             cpython.PyErr_SetString(
                 error_type,
-                "buffer is not writable".as_c_string_slice()
-                .unsafe_ptr()
-                .as_unsafe_any_origin(),
+                "buffer is not writable".as_c_string_span().ptr(),
             )
             return c_int(-1)
 
@@ -214,7 +212,7 @@ def _bf_getbuffer_wrapper[
         var msg = String(e)
         cpython.PyErr_SetString(
             error_type,
-            msg.as_c_string_slice().unsafe_ptr().as_unsafe_any_origin(),
+            msg.as_c_string_span().ptr(),
         )
         return c_int(-1)
 
